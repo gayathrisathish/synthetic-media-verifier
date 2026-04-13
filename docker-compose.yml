@@ -1,0 +1,27 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    container_name: smv-backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - ./shared/outputs:/data/outputs
+      - ./shared/temp:/data/temp
+
+  frontend:
+    build: ./frontend
+    container_name: smv-frontend
+    command: npm run dev -- --host 0.0.0.0 --port 5173
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - ./shared/outputs:/data/outputs
+      - ./shared/temp:/data/temp
+    depends_on:
+      - backend
